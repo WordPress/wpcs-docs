@@ -22,7 +22,7 @@ function sanitize_title() { /* …snip… */ }
 
 A runnable example has three parts:
 
-1. A fence that opens with `` ```php interactive `` and closes with `` ``` ``.
+1. A fence with the info string `php interactive`.
 2. PHP code that prints something.
 3. An output comment, starting with `// Outputs`, that states what the code prints. It is recommended but optional.
 
@@ -54,7 +54,7 @@ The output can be a single line or multiline.
 
 ### Single-line output
 
-Write the output after `// Outputs: ` on the same line. The rest of the line is the output, exactly as written.
+Write `// Outputs:`, one space, and the output on one line. Everything after that space is the output, exactly as written.
 
 ````php
 /**
@@ -87,7 +87,7 @@ Write `// Outputs:` alone on a line, then one `//` line for each line of output.
 
 ### JSON-encoded output
 
-When the output contains tabs, trailing spaces, or several trailing newlines, write it as one JSON string after `// Outputs (JSON-encoded): `.
+When the output contains tabs, trailing spaces, or several trailing newlines, write it as one JSON string after `// Outputs (JSON-encoded):`.
 
 ````php
 /**
@@ -165,7 +165,7 @@ Place the setup Blueprint directly before or after the example's fence, with not
 
 To use one setup Blueprint in several examples, name it: add the name after `setup-blueprint` in its info string. Then add `setup-blueprint=` and the name after `php interactive` in each example that uses it. A name contains only lowercase letters, digits, and hyphens, and starts with a letter.
 
-A named setup Blueprint can be used in the DocBlock that defines it. One defined in a file header DocBlock can also be used in every DocBlock in the file, and one defined in a class DocBlock in the DocBlocks of the class's methods and properties. Do not define a name that the file header or class DocBlock already defines.
+A named setup Blueprint can be used in the DocBlock that defines it. One defined in a file header DocBlock can also be used in every DocBlock in the file. One defined in a class DocBlock can also be used in the DocBlocks of the class's methods and properties. Do not define a name that the file header or class DocBlock already defines.
 
 ````php
 /**
@@ -175,14 +175,14 @@ A named setup Blueprint can be used in the DocBlock that defines it. One defined
  * ```
  */
 class Example {
-	/**
-	 * …snip…
-	 * ```php interactive setup-blueprint=user-ada
-	 * echo get_user_meta( 1, 'last_name', true );
-	 * // Outputs: Lovelace
-	 * ```
-	 */
-	public function example() { /* …snip… */ }
+    /**
+     * …snip…
+     * ```php interactive setup-blueprint=user-ada
+     * echo get_user_meta( 1, 'last_name', true );
+     * // Outputs: Lovelace
+     * ```
+     */
+    public function example() { /* …snip… */ }
 }
 ````
 
@@ -190,7 +190,7 @@ class Example {
 
 Before committing a runnable example, check that:
 
-- The opening fence reads `` ```php interactive ``, with `setup-blueprint=<name>` after it only when the example uses a shared setup Blueprint.
+- The fence's info string is `php interactive`, followed by `setup-blueprint=<name>` only when the example uses a shared setup Blueprint.
 - The code does not include `<?php` or `require '/wordpress/wp-load.php';`.
 - The code prints something, and the output comment, if present, matches what it prints.
 - The DocBlock still reads clearly as plain text in the source. If it does not, use an ordinary indented code sample.
