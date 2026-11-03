@@ -1,108 +1,181 @@
 # Runnable Code Examples
 
-A DocBlock example can be marked as runnable. The Code Reference then shows it with a **Run** button, and readers execute and edit it in the browser through [WordPress Playground](https://developer.wordpress.org/playground/handbook/guides/php-code-snippets/).
+A code example in a PHP DocBlock can be made runnable by marking it `interactive`. On the [Code Reference](https://developer.wordpress.org/reference/), readers can edit a runnable example and run it with a **Run** button. [WordPress Playground](https://developer.wordpress.org/playground/handbook/guides/php-code-snippets/) runs the code in the browser.
 
-This is opt-in. Existing indented examples keep working. Convert an example only when running it teaches something reading it does not.
+Runnable examples are optional. Ordinary code samples, indented by four spaces as described in the [PHP Documentation Standards](https://developer.wordpress.org/coding-standards/inline-documentation-standards/php/#description), keep working. Convert a code sample only when running it teaches something that reading it cannot.
 
 ## Example
 
 ````php
 /**
- * Generator for a foreach loop to step through each class name for the matched tag.
+ * Sanitizes a string into a slug, which can be used in URLs or HTML attributes.
  *
  * ```php interactive
- * $p = new WP_HTML_Tag_Processor( "<div class='free &lt;egg&gt;\tlang-en'>" );
- * $p->next_tag();
- * foreach ( $p->class_list() as $class_name ) {
- *     echo "{$class_name} ";
- * }
- * // Outputs: free <egg> lang-en
+ * echo sanitize_title( 'Hello World!' );
+ * // Outputs: hello-world
  * ```
+ *
+ * @since 1.0.0
  */
 ````
 
-Three parts: a fenced block, the info string `php interactive`, and a trailing `// Outputs:` comment.
+A runnable example has three parts:
+
+1. A fence that opens with `` ```php interactive `` and closes with `` ``` ``.
+2. PHP code that prints something.
+3. An output comment, starting with `// Outputs`, that states what the code prints. It is recommended but optional.
 
 ## The fence
 
-- `php interactive`, lowercase, in that order. Anything else (`PHP interactive`, `php-interactive`, `php title="x" interactive`) renders as plain code.
-- May be indented, including inside a list item. Code lines need not match the fence indentation.
-- Rendered in place, between the surrounding paragraphs.
+A fence is a Markdown code block that starts and ends with a line of three backticks. The text after the opening backticks is the fence's [info string](https://spec.commonmark.org/0.31.2/#info-string). Markdown uses its first word as the language. The second word, `interactive`, is a WordPress convention that the Code Reference recognizes. Markdown gives it no meaning.
+
+- The info string must be `php interactive`, lowercase, in that order. Any other info string, such as `PHP interactive`, `php-interactive`, or `php interactive title="x"`, displays as ordinary code that readers cannot run.
+- The only other word allowed is a reference to a shared setup Blueprint, described under [Setup Blueprints](#setup-blueprints).
+- The fence may be indented, for example inside a Markdown list item. Code lines may be indented less than the fence.
+- The runnable example appears where the fence is, between the surrounding paragraphs.
 
 ## The code
 
-Start with the first meaningful line. Do not include `<?php` (the docs site adds it; a snippet starting with it will not run) or `require '/wordpress/wp-load.php';` (WordPress is already loaded).
+Start with the first line the example needs. Do **not** include:
 
-Print something with `echo`, `print_r()`, or `var_dump()`. Keep it short enough to read comfortably in the source; if it needs a lot of setup, it is a tutorial, not a reference example.
+- `<?php`. The Code Reference adds it. An example that starts with a PHP opening tag does not run.
+- `require '/wordpress/wp-load.php';`. WordPress is already loaded.
 
-## The output
+Print the result with `echo`, `print_r()`, `var_export()`, or `var_dump()`. Keep the example short enough to read comfortably in the DocBlock. A runnable example is a reference example, not a tutorial.
 
-End with a `// Outputs` comment. The parser strips it from the code that runs, shows it as the expected result before the reader selects **Run**, and keeps it for later output checks.
+## The output comment
 
-One line — everything after the colon is literal:
-```php
-echo esc_html( '<egg>' );
-// Outputs: <egg>
-```
+An output comment states what the example prints. It is one or more PHP line comments at the end of the example, starting with `// Outputs`. The Code Reference shows the stated output before the reader selects **Run**, so readers see the result without running the code. After a run, the real output replaces it. The output comment is not part of the code that runs.
 
-Several lines — empty `// Outputs:` starts a block, each `//` line is one output line, a final empty `//` keeps a trailing newline:
-```php
-print_r( array( 'fruit' => 'apple' ) );
-// Outputs:
-// Array
-// (
-//     [fruit] => apple
-// )
-//
-```
+An output comment is recommended but optional. Update it whenever the example's output changes.
 
-JSON-encoded — for trailing spaces, tabs, or repeated newlines. Must be one JSON string:
-```php
-echo "done ";
-// Outputs (JSON-encoded): "done "
-```
+The output can be a single line or multiline.
 
-Only a trailing standalone line comment counts. `// Outputs:` inside a string, a block comment, after code on the same line, or followed by more code is treated as code. The older ` ```expected-output ` fence still parses; do not use both.
+### Single-line output
 
-## Hidden setup
+Write the output after `// Outputs: ` on the same line. The rest of the line is the output, exactly as written.
 
-If the example needs a helper function, a post, or an option, put that in a setup Blueprint ([Playground Blueprint](https://developer.wordpress.org/playground/blueprints/) JSON). It runs first and never appears on the page.
-
-Inline, directly before or after the PHP fence:
-````
-```setup-blueprint
-{ "steps": [ { "step": "writeFile", "path": "/wordpress/wp-content/mu-plugins/docs-fixture.php", "data": "<?php\nfunction docs_fixture_greeting() { return 'Hello'; }\n" } ] }
-```
-```php interactive
-echo docs_fixture_greeting();
-// Outputs: Hello
-```
+````php
+ * ```php interactive
+ * echo esc_html( 'Fish & Chips' );
+ * // Outputs: Fish &amp; Chips
+ * ```
 ````
 
-Named and shared — define once, reference with `setup-blueprint=<name>`. A named Blueprint in the file-level DocBlock is available to every example in the file:
+### Multiline output
+
+Write `// Outputs:` alone on a line, then one `//` line for each line of output. The first space after each `//` is removed. Any further spaces are part of the output. When the output ends with a newline, end the comment with an empty `//` line.
+
+````php
+ * ```php interactive
+ * print_r( array( 'fruit' => 'apple' ) );
+ * // Outputs:
+ * // Array
+ * // (
+ * //     [fruit] => apple
+ * // )
+ * //
+ * ```
 ````
-```setup-blueprint shared-greeting
-{ "steps": [ ... ] }
-```
-```php interactive setup-blueprint=shared-greeting
-echo docs_shared_greeting( 'first' );
-// Outputs: Hello, first
-```
+
+### JSON-encoded output
+
+When the output contains tabs, trailing spaces, or several trailing newlines, write it as one JSON string after `// Outputs (JSON-encoded): `.
+
+````php
+ * ```php interactive
+ * echo implode( "\t", array( 'ID', 'Title' ) );
+ * // Outputs (JSON-encoded): "ID\tTitle"
+ * ```
 ````
 
-Names are case-sensitive. `blueprint=` and `setupblueprint=` are not recognized.
+### Placement
 
-## Before you commit
+The output comment must be the last lines of the example, each comment on its own line. Otherwise the Code Reference treats it as code, and shows no output until the reader runs the example.
 
-- Fence reads exactly `php interactive`.
-- No `<?php`, no `require`.
-- Prints something, and the `// Outputs` comment matches.
-- Still readable as plain text in the source. If not, keep the indented version.
+Incorrect, because the output comment shares a line with code:
 
-To test, paste the code into a `<php-snippet>` on any HTML page per the [Playground guide](https://developer.wordpress.org/playground/handbook/guides/php-code-snippets/).
+````php
+ * ```php interactive
+ * echo sanitize_title( 'Hello World!' ); // Outputs: hello-world
+ * ```
+````
 
-## Timing and feedback
+Incorrect, because code follows the output comment:
 
-The Code Reference is built from the current stable release, so an example in `trunk` appears when that release ships.
+````php
+ * ```php interactive
+ * echo sanitize_title( 'Hello World!' );
+ * // Outputs: hello-world
+ * echo sanitize_title( 'Goodbye, World!' );
+ * ```
+````
 
-Questions: `#live-doc-snippets` on Make WordPress Slack. Parser bugs: [phpdoc-parser](https://github.com/WordPress/phpdoc-parser/issues). Rendering bugs: [wporg-developer](https://github.com/WordPress/wporg-developer/issues).
+Correct:
+
+````php
+ * ```php interactive
+ * echo sanitize_title( 'Hello World!' ), "\n";
+ * echo sanitize_title( 'Goodbye, World!' );
+ * // Outputs:
+ * // hello-world
+ * // goodbye-world
+ * ```
+````
+
+## Setup Blueprints
+
+Some examples need content or settings that a new WordPress site does not have, such as a user's first name. Code that creates them would distract from the function the example documents. Put that setup in a setup Blueprint instead: a [Playground Blueprint](https://developer.wordpress.org/playground/blueprints/) in a fence with the info string `setup-blueprint`. The Blueprint runs before the example, and the Code Reference does not show it.
+
+Place the setup Blueprint directly before or after the example's fence, with nothing but blank lines between them. Each example can have one setup Blueprint.
+
+````php
+ * ```setup-blueprint
+ * { "steps": [ { "step": "updateUserMeta", "userId": 1, "meta": { "first_name": "Ada" } } ] }
+ * ```
+ * ```php interactive
+ * echo get_user_meta( 1, 'first_name', true );
+ * // Outputs: Ada
+ * ```
+````
+
+### Shared setup Blueprints
+
+To use one setup Blueprint in several examples, name it: add the name after `setup-blueprint` in its info string. Then add `setup-blueprint=` and the name after `php interactive` in each example that uses it. A name contains only lowercase letters, digits, and hyphens, and starts with a letter.
+
+A named setup Blueprint can be used in the DocBlock that defines it. One defined in a file header DocBlock can also be used in every DocBlock in the file, and one defined in a class DocBlock in the DocBlocks of the class's methods and properties. Do not define a name that the file header or class DocBlock already defines.
+
+In the class DocBlock:
+
+````php
+ * ```setup-blueprint user-ada
+ * { "steps": [ { "step": "updateUserMeta", "userId": 1, "meta": { "first_name": "Ada", "last_name": "Lovelace" } } ] }
+ * ```
+````
+
+In a method DocBlock:
+
+````php
+ * ```php interactive setup-blueprint=user-ada
+ * echo get_user_meta( 1, 'last_name', true );
+ * // Outputs: Lovelace
+ * ```
+````
+
+## Checklist
+
+Before committing a runnable example, check that:
+
+- The opening fence reads `` ```php interactive ``, with `setup-blueprint=<name>` after it only when the example uses a shared setup Blueprint.
+- The code does not include `<?php` or `require '/wordpress/wp-load.php';`.
+- The code prints something, and the output comment, if present, matches what it prints.
+- The DocBlock still reads clearly as plain text in the source. If it does not, use an ordinary indented code sample.
+
+The Code Reference parser stops with an error when a DocBlock contains:
+
+- A setup Blueprint that is not a valid JSON object.
+- A setup Blueprint not placed next to an example, or two setup Blueprints for one example.
+- An invalid or undefined setup Blueprint name, or a name defined twice.
+- A JSON-encoded output comment that is not one JSON string.
+
+To try an example before committing, run it in a `<php-snippet>` element as described in the [Playground guide](https://developer.wordpress.org/playground/handbook/guides/php-code-snippets/). Add `<?php` and `require '/wordpress/wp-load.php';` at the top first, because the Code Reference adds them for you.
