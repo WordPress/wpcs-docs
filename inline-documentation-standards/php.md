@@ -125,6 +125,8 @@ HTML markup should never be used outside of code examples, though Markdown can b
      * The description continues on ...
     ```
 
+    To let readers run a code sample on the Code Reference, write it as a [runnable code example](https://developer.wordpress.org/coding-standards/inline-documentation-standards/runnable-code-examples/) instead.
+
 3. Links in the form of URLs, such as related Trac tickets or other documentation, should be added in the appropriate place in the DocBlock using the `@link` tag:
 
     ```php
@@ -187,6 +189,7 @@ Functions and class methods should be formatted as follows:
 
 - **Summary**: A brief, one sentence explanation of the purpose of the function spanning a maximum of two lines. Use a period at the end.
 - **Description**: A supplement to the summary, providing a more detailed description. Use a period at the end of sentences.
+- **Runnable code example**: Optional. A code sample in the description that readers can run on the Code Reference. See [Runnable Code Examples](https://developer.wordpress.org/coding-standards/inline-documentation-standards/runnable-code-examples/).
 - **`@ignore`**: Used when an element is meant only for internal use and should be skipped from parsing.
 - **`@since x.x.x`**: Should always be 3-digit (e.g. `@since 3.9.0`). Exception is `@since MU (3.0.0)`.
 - **`@access`**: Only used for core-only functions or classes implementing "private" core APIs. If the element is private it will be output with a message stating its intention for internal use.
