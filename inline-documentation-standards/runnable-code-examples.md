@@ -17,6 +17,7 @@ Runnable examples are optional. Ordinary code samples, indented by four spaces a
  *
  * @since 1.0.0
  */
+function sanitize_title() { /* …snip… */ }
 ````
 
 A runnable example has three parts:
@@ -56,10 +57,13 @@ The output can be a single line or multiline.
 Write the output after `// Outputs: ` on the same line. The rest of the line is the output, exactly as written.
 
 ````php
+/**
+ * …snip…
  * ```php interactive
  * echo esc_html( 'Fish & Chips' );
  * // Outputs: Fish &amp; Chips
  * ```
+ */
 ````
 
 ### Multiline output
@@ -67,6 +71,8 @@ Write the output after `// Outputs: ` on the same line. The rest of the line is 
 Write `// Outputs:` alone on a line, then one `//` line for each line of output. The first space after each `//` is removed. Any further spaces are part of the output. When the output ends with a newline, end the comment with an empty `//` line.
 
 ````php
+/**
+ * …snip…
  * ```php interactive
  * print_r( array( 'fruit' => 'apple' ) );
  * // Outputs:
@@ -76,6 +82,7 @@ Write `// Outputs:` alone on a line, then one `//` line for each line of output.
  * // )
  * //
  * ```
+ */
 ````
 
 ### JSON-encoded output
@@ -83,10 +90,13 @@ Write `// Outputs:` alone on a line, then one `//` line for each line of output.
 When the output contains tabs, trailing spaces, or several trailing newlines, write it as one JSON string after `// Outputs (JSON-encoded): `.
 
 ````php
+/**
+ * …snip…
  * ```php interactive
  * echo implode( "\t", array( 'ID', 'Title' ) );
  * // Outputs (JSON-encoded): "ID\tTitle"
  * ```
+ */
 ````
 
 ### Placement
@@ -96,24 +106,32 @@ The output comment must be the last lines of the example, each comment on its ow
 Incorrect, because the output comment shares a line with code:
 
 ````php
+/**
+ * …snip…
  * ```php interactive
  * echo sanitize_title( 'Hello World!' ); // Outputs: hello-world
  * ```
+ */
 ````
 
 Incorrect, because code follows the output comment:
 
 ````php
+/**
+ * …snip…
  * ```php interactive
  * echo sanitize_title( 'Hello World!' );
  * // Outputs: hello-world
  * echo sanitize_title( 'Goodbye, World!' );
  * ```
+ */
 ````
 
 Correct:
 
 ````php
+/**
+ * …snip…
  * ```php interactive
  * echo sanitize_title( 'Hello World!' ), "\n";
  * echo sanitize_title( 'Goodbye, World!' );
@@ -121,6 +139,7 @@ Correct:
  * // hello-world
  * // goodbye-world
  * ```
+ */
 ````
 
 ## Setup Blueprints
@@ -130,6 +149,8 @@ Some examples need content or settings that a new WordPress site does not have, 
 Place the setup Blueprint directly before or after the example's fence, with nothing but blank lines between them. Each example can have one setup Blueprint.
 
 ````php
+/**
+ * …snip…
  * ```setup-blueprint
  * { "steps": [ { "step": "updateUserMeta", "userId": 1, "meta": { "first_name": "Ada" } } ] }
  * ```
@@ -137,6 +158,7 @@ Place the setup Blueprint directly before or after the example's fence, with not
  * echo get_user_meta( 1, 'first_name', true );
  * // Outputs: Ada
  * ```
+ */
 ````
 
 ### Shared setup Blueprints
@@ -145,21 +167,23 @@ To use one setup Blueprint in several examples, name it: add the name after `set
 
 A named setup Blueprint can be used in the DocBlock that defines it. One defined in a file header DocBlock can also be used in every DocBlock in the file, and one defined in a class DocBlock in the DocBlocks of the class's methods and properties. Do not define a name that the file header or class DocBlock already defines.
 
-In the class DocBlock:
-
 ````php
+/**
+ * …snip…
  * ```setup-blueprint user-ada
  * { "steps": [ { "step": "updateUserMeta", "userId": 1, "meta": { "first_name": "Ada", "last_name": "Lovelace" } } ] }
  * ```
-````
-
-In a method DocBlock:
-
-````php
- * ```php interactive setup-blueprint=user-ada
- * echo get_user_meta( 1, 'last_name', true );
- * // Outputs: Lovelace
- * ```
+ */
+class Example {
+	/**
+	 * …snip…
+	 * ```php interactive setup-blueprint=user-ada
+	 * echo get_user_meta( 1, 'last_name', true );
+	 * // Outputs: Lovelace
+	 * ```
+	 */
+	public function example() { /* …snip… */ }
+}
 ````
 
 ## Checklist
